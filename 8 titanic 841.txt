@@ -1,0 +1,37 @@
+# -----------------------------
+# Titanic Data Visualization
+# -----------------------------
+
+# Step 1: Import libraries
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Step 2: Load the Titanic dataset
+titanic = sns.load_dataset('titanic')
+
+# Step 3: Display first few rows
+print(titanic.head())
+
+# -----------------------------
+# Part 1: Explore patterns in the data
+# -----------------------------
+
+# Count of passengers by class and gender
+sns.countplot(data=titanic, x='class', hue='sex')
+plt.title('Passenger Count by Class and Gender')
+plt.show()
+
+# Age distribution by class and survival
+sns.boxplot(data=titanic, x='class', y='age', hue='survived')
+plt.title('Passenger Age Distribution by Class and Survival')
+plt.show()
+
+# -----------------------------
+# Part 2: Distribution of ticket prices
+# -----------------------------
+
+sns.histplot(data=titanic, x='fare', bins=30, kde=True)
+plt.title('Distribution of Titanic Ticket Prices')
+plt.xlabel('Fare')
+plt.ylabel('Number of Passengers')
+plt.show()

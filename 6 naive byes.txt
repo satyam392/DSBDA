@@ -1,0 +1,67 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix
+
+data = pd.read_csv(r"C:\Users\hp victus\Downloads\iris.csv")
+X = data.iloc[:, :-1].values
+y = data.iloc[:, -1].values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+class NaiveBayes:
+    def fit(self, X, y):
+        self.classes = np.unique(y)
+        self.mean = {}
+        self.var = {}
+        self.prior = {}
+        for c in self.classes:
+            X_c = X[y == c]
+            self.mean[c] = X_c.mean(axis=0)
+            self.var[c] = X_c.var(axis=0)
+            self.prior[c] = X_c.shape[0] / X.shape[0]
+
+    def gaussian_pdf(self, x, mean, var):
+        eps = 1e-6
+        coeff = 1.0 / np.sqrt(2.0 * np.pi * var + eps)
+        exponent = np.exp(-(x - mean) ** 2 / (2 * var + eps))
+        return coeff * exponent
+
+    def predict(self, X):
+        y_pred = []
+        for x in X:
+            posteriors = []
+            for c in self.classes:
+                prior = np.log(self.prior[c])
+                likelihood = np.sum(np.log(self.gaussian_pdf(x, self.mean[c], self.var[c])))
+                posterior = prior + likelihood
+                posteriors.append(posterior)
+            y_pred.append(self.classes[np.argmax(posteriors)])
+        return np.array(y_pred)
+
+nb = NaiveBayes()
+nb.fit(X_train, y_train)
+y_pred = nb.predict(X_test)
+
+cm = confusion_matrix(y_test, y_pred, labels=nb.classes)
+
+metrics = {}
+for i, c in enumerate(nb.classes):
+    TP = cm[i, i]
+    FP = cm[:, i].sum() - TP
+    FN = cm[i, :].sum() - TP
+    TN = cm.sum() - (TP + FP + FN)
+    
+    Accuracy = (TP + TN) / cm.sum()
+    Error_rate = 1 - Accuracy
+    Precision = TP / (TP + FP) if (TP + FP) != 0 else 0
+    Recall = TP / (TP + FN) if (TP + FN) != 0 else 0
+    
+    metrics[c] = {"TP": TP, "FP": FP, "TN": TN, "FN": FN,
+                  "Accuracy": Accuracy, "Error_rate": Error_rate,
+                  "Precision": Precision, "Recall": Recall}
+
+for cls, m in metrics.items():
+    print(f"\nClass: {cls}")
+    for k, v in m.items():
+        print(f"{k}: {v:.2f}" if isinstance(v, float) else f"{k}: {v}")

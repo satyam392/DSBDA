@@ -1,0 +1,77 @@
+# -----------------------------
+# Text Analytics: Complete Preprocessing + TF/TF-IDF
+# -----------------------------
+
+# Import libraries
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk import pos_tag
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+import pandas as pd
+
+# -----------------------------
+# Download all necessary NLTK resources (once)
+# -----------------------------
+nltk.download('punkt')
+nltk.download('punkt_tab')                       # Fix for LookupError in some systems
+nltk.download('stopwords')
+nltk.download('wordnet')
+nltk.download('averaged_perceptron_tagger')
+
+# -----------------------------
+# Sample Document
+# -----------------------------
+doc = """Natural Language Processing (NLP) is a field of Artificial Intelligence 
+that focuses on the interaction between computers and humans through natural language.
+It helps computers understand, interpret, and manipulate human language."""
+
+# -----------------------------
+# Step 1: Tokenization
+# -----------------------------
+tokens = word_tokenize(doc)
+print("Tokens:\n", tokens)
+
+# -----------------------------
+# Step 2: POS Tagging
+# -----------------------------
+pos_tags = pos_tag(tokens)
+print("\nPOS Tags:\n", pos_tags)
+
+# -----------------------------
+# Step 3: Stop Words Removal
+# -----------------------------
+stop_words = set(stopwords.words('english'))
+filtered_tokens = [word for word in tokens if word.lower() not in stop_words]
+print("\nAfter Stop Words Removal:\n", filtered_tokens)
+
+# -----------------------------
+# Step 4: Stemming
+# -----------------------------
+stemmer = PorterStemmer()
+stemmed_tokens = [stemmer.stem(word) for word in filtered_tokens]
+print("\nStemmed Tokens:\n", stemmed_tokens)
+
+# -----------------------------
+# Step 5: Lemmatization
+# -----------------------------
+lemmatizer = WordNetLemmatizer()
+lemmatized_tokens = [lemmatizer.lemmatize(word) for word in filtered_tokens]
+print("\nLemmatized Tokens:\n", lemmatized_tokens)
+
+# -----------------------------
+# Step 6: Term Frequency (TF)
+# -----------------------------
+vectorizer = CountVectorizer()
+tf_matrix = vectorizer.fit_transform([doc])
+tf_df = pd.DataFrame(tf_matrix.toarray(), columns=vectorizer.get_feature_names_out())
+print("\nTerm Frequency (TF) Matrix:\n", tf_df)
+
+# -----------------------------
+# Step 7: TF-IDF
+# -----------------------------
+tfidf_vectorizer = TfidfVectorizer()
+tfidf_matrix = tfidf_vectorizer.fit_transform([doc])
+tfidf_df = pd.DataFrame(tfidf_matrix.toarray(), columns=tfidf_vectorizer.get_feature_names_out())
+print("\nTF-IDF Matrix:\n", tfidf_df)

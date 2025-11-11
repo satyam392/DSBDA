@@ -1,0 +1,49 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PowerTransformer
+
+data = {
+    'Student_ID': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    'Age': [18, 19, 20, 19, 18, 21, 22, 20, np.nan, 19],
+    'Attendance': [85, 90, 75, 60, 95, 88, 92, 70, 65, 80],
+    'Study_Hours': [2, 3, 5, 1, 6, 4, 5, np.nan, 2, 3],
+    'Assignments_Submitted': [8, 9, 10, 7, 10, 9, 8, 6, 7, 9],
+    'Final_Score': [75, 82, 90, 45, 92, 88, 91, 50, 55, 78]
+}
+
+df = pd.DataFrame(data)
+print("Original Dataset:\n", df)
+
+missing = df.isnull().sum()
+print("\nMissing Values:\n", missing)
+
+df['Age'].fillna(df['Age'].median(), inplace=True)
+df['Study_Hours'].fillna(df['Study_Hours'].mean(), inplace=True)
+
+print("\nAfter Handling Missing Values:\n", df)
+
+numeric_cols = ['Age', 'Attendance', 'Study_Hours', 'Assignments_Submitted', 'Final_Score']
+
+Q1 = df[numeric_cols].quantile(0.25)
+Q3 = df[numeric_cols].quantile(0.75)
+IQR = Q3 - Q1
+df_outlier_removed = df[~((df[numeric_cols] < (Q1 - 1.5 * IQR)) | (df[numeric_cols] > (Q3 + 1.5 * IQR))).any(axis=1)]
+
+print("\nAfter Removing Outliers:\n", df_outlier_removed)
+
+plt.figure(figsize=(8,4))
+sns.histplot(df_outlier_removed['Final_Score'], kde=True)
+plt.title("Before Transformation - Final_Score")
+plt.show()
+
+pt = PowerTransformer(method='yeo-johnson')
+df_outlier_removed['Final_Score_Transformed'] = pt.fit_transform(df_outlier_removed[['Final_Score']])
+
+plt.figure(figsize=(8,4))
+sns.histplot(df_outlier_removed['Final_Score_Transformed'], kde=True)
+plt.title("After Transformation - Final_Score")
+plt.show()
+
+print("\nTransformed Data:\n", df_outlier_removed)

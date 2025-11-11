@@ -1,0 +1,51 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+data = pd.read_csv(r"C:\Users\hp victus\Downloads\Iris.csv")
+
+# Display basic info
+print(data.head())
+print(data.tail())
+print(data.describe())
+print(data.info())
+print("\nMissing values in dataset:\n", data.isnull().sum())
+
+# Feature types
+print("\nThe features in the dataset are as follows:")
+print("1. SepalLengthCm :", data['SepalLengthCm'].dtype)
+print("2. SepalWidthCm  :", data['SepalWidthCm'].dtype)
+print("3. PetalLengthCm :", data['PetalLengthCm'].dtype)
+print("4. PetalWidthCm  :", data['PetalWidthCm'].dtype)
+print("5. Species       :", data['Species'].dtype)
+
+# Histograms for numeric features
+numeric_features = ['SepalLengthCm', 'SepalWidthCm', 'PetalLengthCm', 'PetalWidthCm']
+
+plt.figure(figsize=(12,8))
+for i, feature in enumerate(numeric_features, 1):
+    plt.subplot(2, 2, i)
+    sns.histplot(data[feature], kde=True, color='skyblue')
+    plt.title(f'Histogram of {feature}')
+plt.tight_layout()
+plt.show()
+
+# Boxplots for numeric features
+plt.figure(figsize=(12,8))
+for i, feature in enumerate(numeric_features, 1):
+    plt.subplot(2, 2, i)
+    sns.boxplot(y=data[feature], color='lightgreen')
+    plt.title(f'Boxplot of {feature}')
+plt.tight_layout()
+plt.show()
+
+# Boxplots by Species
+plt.figure(figsize=(12,8))
+for i, feature in enumerate(numeric_features, 1):
+    plt.subplot(2, 2, i)
+    sns.boxplot(x='Species', y=feature, data=data, palette='pastel')
+    plt.title(f'{feature} by Species')
+plt.tight_layout()
+plt.show()

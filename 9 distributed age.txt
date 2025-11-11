@@ -1,0 +1,27 @@
+# -----------------------------
+# Data Visualization II - Titanic Dataset
+# -----------------------------
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Step 1: Load the Titanic dataset
+titanic = sns.load_dataset('titanic')
+
+# Step 2: Plot box plot for Age distribution by Gender and Survival
+plt.figure(figsize=(10,6))
+sns.boxplot(x='sex', y='age', hue='survived', data=titanic, palette='Set2')
+plt.title('Box Plot of Age by Gender and Survival')
+plt.xlabel('Gender')
+plt.ylabel('Age')
+plt.show()
+
+# Step 3: Observations
+print("""
+Observations:
+1. Most passengers are between 20 to 40 years old.
+2. Females have a higher survival rate than males.
+3. Children (age < 15) show higher chances of survival.
+4. Older passengers (70+) mostly did not survive.
+5. Outliers are present in both genders indicating some very young or very old passengers.
+""")

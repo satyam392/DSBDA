@@ -1,0 +1,29 @@
+import pandas as pd
+import numpy as np
+
+data = pd.read_csv(r"C:\Users\hp\Downloads\data.csv")
+print("Dataset Loaded Successfully")
+
+print(data.head())
+
+summary = data.groupby('Gender')['Age', 'Income'].agg(['mean', 'median', 'min', 'max', 'std'])
+print(summary)
+
+income_by_gender = data.groupby('Gender')['Income'].apply(list)
+print(income_by_gender)
+
+iris = pd.read_csv(r"C:\Users\hp\Downloads\iris.csv")
+print("Iris Dataset Loaded Successfully")
+
+setosa = iris[iris['Species'] == 'Iris-setosa']
+versicolor = iris[iris['Species'] == 'Iris-versicolor']
+virginica = iris[iris['Species'] == 'Iris-virginica']
+
+print("Setosa Stats:")
+print(setosa.describe(percentiles=[.25, .5, .75]))
+
+print("Versicolor Stats:")
+print(versicolor.describe(percentiles=[.25, .5, .75]))
+
+print("Virginica Stats:")
+print(virginica.describe(percentiles=[.25, .5, .75]))
